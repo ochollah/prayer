@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0b24">
+<title>Altar of Prayer – IPIN</title>
+<style>
+:root{--bg:#0f0b24;--c:#1c1640cc;--g:#f5c451;--p:#8b5cf6;--t:#f4f1ff;--m:#a9a3c9;--ok:#34d399;--bad:#f87171;--nav:#0f0b24dd;--line:#ffffff18}
+:root[data-theme=light]{--bg:#f6f3ff;--c:#ffffffee;--t:#1d1640;--m:#6b6590;--nav:#fffffff0;--line:#1d164022}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 12% 0,#3b1d8f55,transparent 55%),radial-gradient(circle at 92% 92%,#f5c45125,transparent 45%),var(--bg);color:var(--t);min-height:100vh;font-size:clamp(14px,1.5vw,16px);line-height:1.5}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+nav{display:flex;gap:6px;align-items:center;padding:10px 14px;position:sticky;top:0;background:var(--nav);backdrop-filter:blur(14px);z-index:5;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav b{color:var(--g);font-size:1.1rem;margin-right:auto}
+button{background:linear-gradient(135deg,var(--p),#6d28d9);color:#fff;border:0;padding:9px 15px;border-radius:12px;cursor:pointer;font-weight:600;transition:.25s;font-size:.9rem}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 22px #8b5cf655}
+button.alt{background:transparent;border:1px solid var(--m);color:var(--t)}
+button.gold{background:linear-gradient(135deg,var(--g),#e09f1f);color:#241a00}
+button.bad{background:var(--bad);color:#2a0606}
+button.on{background:var(--g);color:#241a00;border-color:var(--g)}
+button:disabled{opacity:.4;pointer-events:none}
+main{max-width:1080px;margin:auto;padding:14px;position:relative}
+.card{background:var(--c);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;animation:up .45s both;backdrop-filter:blur(8px);position:relative;overflow:hidden}
+.card:hover{border-color:#f5c45155}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid var(--line);background:#ffffff0d;color:var(--t);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g);outline-offset:1px}
+select option{color:#111}
+input[type=checkbox]{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
+.av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--g);cursor:pointer;box-shadow:0 0 22px #f5c45144;transition:.3s;background:#333}
+.av:hover{transform:scale(1.1) rotate(3deg)}
+.cell{text-align:center;font-size:.78rem}
+.hero{text-align:center;padding:42px 8px 24px}
+.hero h1{font-size:clamp(2.1rem,7.5vw,4rem);background:linear-gradient(90deg,var(--g),#fff,var(--p),var(--g));background-size:300% 100%;-webkit-background-clip:text;color:transparent;animation:sh 7s linear infinite}
+:root[data-theme=light] .hero h1{background-image:linear-gradient(90deg,#c58a00,#1d1640,var(--p),#c58a00);background-size:300% 100%;-webkit-background-clip:text}
+@keyframes sh{to{background-position:300% 0}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 11px;border-radius:99px;background:#ffffff14;font-size:.78rem}
+.chip.ok{background:var(--ok);color:#022}.chip.wait{background:var(--g);color:#241a00}.chip.no{background:var(--bad);color:#200}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:14px;scrollbar-width:none}
+.car img{height:clamp(170px,34vw,280px);min-width:100%;object-fit:cover;scroll-snap-align:center;border-radius:14px;cursor:zoom-in}
+video,iframe.v{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:6px 0;background:#000}
+.vp{padding:22px;text-align:center;border-radius:14px;margin:6px 0;cursor:pointer;background:linear-gradient(135deg,#8b5cf633,#f5c45133);border:1px dashed var(--g);font-weight:600;transition:.3s}
+.vp:hover{transform:scale(1.02)}
+.verse{border-left:3px solid var(--g);padding:6px 10px;margin:6px 0;font-size:.88rem;display:block;border-radius:0 10px 10px 0;transition:.2s}
+.verse:hover{background:#f5c45112}
+.verse small{color:var(--g);font-weight:700}
+.pray{background:linear-gradient(135deg,#8b5cf622,#f5c45114);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:.9rem}
+.req{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.bar{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--p),var(--g));transition:width 1s}
+.modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:20;padding:10px;animation:up .25s}
+.modal>div{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.modal.wide>div{max-width:900px}
+#toast{position:fixed;bottom:14px;right:14px;left:14px;max-width:380px;margin-left:auto;z-index:40;display:grid;gap:8px}
+#toast div{background:var(--g);color:#241a00;padding:12px 15px;border-radius:12px;font-weight:600;animation:up .3s;box-shadow:0 8px 24px #0006}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}
+.stat{text-align:center;font-size:1.9rem;color:var(--g)}.stat small{display:block;font-size:.72rem;color:var(--m)}
+.candles span{font-size:1.7rem;filter:grayscale(1) opacity(.3);transition:.6s}
+.candles .on{filter:none;animation:fl 1.4s infinite alternate}
+@keyframes fl{to{transform:scale(1.15) rotate(4deg);text-shadow:0 0 18px var(--g)}}
+.ring{width:80px;height:80px}.ring circle{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dasharray 1s}
+.warn{background:#f5c45122;border:1px solid var(--g);padding:10px 12px;border-radius:12px;font-size:.88rem;margin:8px 0}
+h3.b{margin:18px 0 6px;color:var(--g)}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0;color:var(--m)}
+.tth{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.th{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#ffffff10}
+.th img{width:100%;height:100%;object-fit:cover;transition:.5s}.card:hover .th img{transform:scale(1.07)}
+.th span{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;font-size:.7rem;padding:3px 9px;border-radius:99px}
+.noimg{display:grid;place-items:center;height:100%;font-size:2rem}
+.dh{margin:22px 0 4px;color:var(--g);font-weight:700;display:flex;gap:8px;align-items:center}.dh:after{content:"";flex:1;height:1px;background:var(--line)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.sk{height:150px;border-radius:18px;background:linear-gradient(90deg,#ffffff0a,#ffffff22,#ffffff0a);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.cf{position:fixed;top:-24px;z-index:50;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+.req>b{color:var(--t)}
+@media(max-width:600px){.row>*{min-width:100%}.row.keep>*{min-width:70px}nav button{padding:8px 10px;font-size:.8rem}.tg{grid-template-columns:1fr}}
+.orb{width:90px;height:90px;margin:14px auto;border-radius:50%;background:radial-gradient(circle,var(--g),#8b5cf600 70%);animation:br 5s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.45);opacity:.55}}
+.vs{transition:opacity .4s}.mk{letter-spacing:3px;color:var(--m)}
+.rm{text-align:center}.rm h2{font-size:clamp(1.1rem,3vw,1.5rem)}.rm .pray{text-align:left;font-size:1rem}
+.rm .bar{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="sky"></canvas><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCACaGo23qUj5m3ugNUjJnfEXoi8PLbck0",authDomain:"prayer-77750.firebaseapp.com",projectId:"prayer-77750",storageBucket:"prayer-77750.firebasestorage.app",messagingSenderId:"472665300534",appId:"1:472665300534:web:b4715ff68250290407c297"});
+const auth=firebase.auth(),db=firebase.firestore(),TS=firebase.firestore.FieldValue.serverTimestamp,DEL=firebase.firestore.FieldValue.delete;
+const $=s=>document.querySelector(s),app=$('#app');
+const put=(s,h)=>{const e=$(s);if(e)e.innerHTML=h};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ms=t=>t?.toMillis?t.toMillis():(t||0),DAY=864e5;
+let me=null,unsubs=[],notes=[],V=0,firstSnap=true,TL=[],TF='all',TM={},VC={};
+window.addEventListener('unhandledrejection',e=>toast('⚠ '+(e.reason?.message||'Error')));
+
+/* ===== Theme, starfield, confetti ===== */
+(()=>{let t;try{t=localStorage.getItem('th')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')})();
+function tgl(){const d=document.documentElement,n=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}}
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('#sky'),x=c.getContext('2d');let S=[],w,h;
+ const R=()=>{w=c.width=innerWidth;h=c.height=innerHeight;S=Array.from({length:Math.min(90,w/12|0)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,s:Math.random()*.002+.0005,p:Math.random()*6}))};R();addEventListener('resize',R);
+ (function f(t){x.clearRect(0,0,w,h);const l=document.documentElement.dataset.theme==='light';S.forEach(s=>{x.globalAlpha=(Math.sin(t*s.s+s.p)+1)/2*(l?.35:.8);x.fillStyle=l?'#8b5cf6':'#f5c451';x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()});requestAnimationFrame(f)})(0)})();
+function confetti(){for(let i=0;i<36;i++){const s=document.createElement('span');s.className='cf';s.textContent=['✨','🕊️','🙌','⭐','🎉'][i%5];s.style.cssText=`left:${Math.random()*100}vw;animation-delay:${Math.random()*.8}s;font-size:${14+Math.random()*14}px`;document.body.append(s);setTimeout(()=>s.remove(),4000)}}
+
+/* ===== Scripture + prayer engine v4: weighted scoring, no-repeat picking, prayer and testimony banks ===== */
+/* keyword rules: "=word" exact token (+3) · "stem" prefix of a token (+2) · "two words" phrase (+4) */
+const T={
+heal:{w:'heal,sick,health,cancer,diseas,surger,recover,diabet,hospital,infect,fever,tumor,cure,wound,strok,fibroid,ulcer,asthma,malaria,arthrit,migraine,headache,kidney,dialysis,chemo,operation,blood pressure,=pain,=pains,=painful,=ill,=illness,=body,=sugar,=hiv,=covid,=heart',p:'I receive Your healing touch. Every sickness and pain must bow to the name of Jesus; by His stripes I am made whole.',v:[['Jeremiah 17:14','Heal me, O LORD, and I shall be healed; save me, and I shall be saved.'],['Isaiah 53:5','With his stripes we are healed.'],['Psalm 103:2-3','Who forgiveth all thine iniquities; who healeth all thy diseases.'],['Exodus 15:26','I am the LORD that healeth thee.'],['Jeremiah 30:17','I will restore health unto thee, and I will heal thee of thy wounds, saith the LORD.'],['Psalm 147:3','He healeth the broken in heart, and bindeth up their wounds.'],['James 5:15','The prayer of faith shall save the sick, and the Lord shall raise him up.'],['Matthew 8:17','Himself took our infirmities, and bare our sicknesses.'],['3 John 1:2','Beloved, I wish above all things that thou mayest prosper and be in health.']]},
+money:{w:'money,financ,debt,provision,poor,poverty,wealth,income,salary,loan,afford,broke,lack,mortgage,school fees,=rent,=bill,=bills,=fees,=cash,=savings,=owe,=need,=needs',p:'Supply every need according to Your riches in glory; open doors of provision and break every cycle of lack and debt.',v:[['Philippians 4:19','My God shall supply all your need according to his riches in glory by Christ Jesus.'],['Deuteronomy 8:18','It is he that giveth thee power to get wealth.'],['Psalm 34:10','They that seek the LORD shall not want any good thing.'],['2 Corinthians 9:8','God is able to make all grace abound toward you.'],['Proverbs 10:22','The blessing of the LORD, it maketh rich, and he addeth no sorrow with it.'],['Psalm 37:25','I have not seen the righteous forsaken, nor his seed begging bread.'],['Matthew 6:33','Seek ye first the kingdom of God... and all these things shall be added unto you.'],['Malachi 3:10','Prove me now herewith, saith the LORD of hosts, if I will not open you the windows of heaven.'],['Psalm 23:1','The LORD is my shepherd; I shall not want.']]},
+job:{w:'job,work,career,promotion,employ,interview,business,contract,client,unemploy,new job,lost my job,lost his job,lost her job,lose my job,=boss,=hired,=office,=shop,=sales,=customers',p:'Establish the work of my hands; grant me favour, wisdom and doors of opportunity that no man can shut.',v:[['Psalm 90:17','Establish thou the work of our hands upon us.'],['Deuteronomy 28:12','The LORD shall open unto thee his good treasure.'],['Proverbs 16:3','Commit thy works unto the LORD, and thy thoughts shall be established.'],['Proverbs 22:29','Seest thou a man diligent in his business? he shall stand before kings.'],['Deuteronomy 28:13','The LORD shall make thee the head, and not the tail.'],['Genesis 39:3','The LORD made all that he did to prosper in his hand.'],['Psalm 1:3','Whatsoever he doeth shall prosper.'],['Proverbs 10:4','The hand of the diligent maketh rich.'],['Colossians 3:23','Whatsoever ye do, do it heartily, as to the Lord.']]},
+family:{w:'marriage,married,husband,wife,family,spouse,divorce,relationship,couple,parent,sibling,in law,unity,home peace,separat,=marital',p:'Build my home upon Your word; bring love, unity and forgiveness, and let every strife be silenced.',v:[['Joshua 24:15','As for me and my house, we will serve the LORD.'],['Psalm 127:1','Except the LORD build the house, they labour in vain that build it.'],['Ecclesiastes 4:12','A threefold cord is not quickly broken.'],['Colossians 3:13','Forbearing one another, and forgiving one another.'],['Ephesians 5:25','Husbands, love your wives, even as Christ also loved the church.'],['Proverbs 14:1','Every wise woman buildeth her house.'],['Psalm 133:1','Behold, how good and how pleasant it is for brethren to dwell together in unity!'],['Acts 16:31','Believe on the Lord Jesus Christ, and thou shalt be saved, and thy house.'],['Proverbs 24:3','Through wisdom is an house builded; and by understanding it is established.']]},
+single:{w:'single,godly husband,godly wife,i am single,future husband,future wife,life partner,find a husband,find a wife,settle down,wedding,courtship,suitor,godly spouse,marry me,want to marry,=dating,=fiance,=fiancee',p:'Prepare me and the one You have ordained; order my steps and let Your perfect timing bring a godly union.',v:[['Proverbs 18:22','Whoso findeth a wife findeth a good thing, and obtaineth favour of the LORD.'],['Genesis 2:18','It is not good that the man should be alone.'],['Psalm 37:4','Delight thyself also in the LORD; and he shall give thee the desires of thine heart.'],['Proverbs 19:14','A prudent wife is from the LORD.'],['Psalm 84:11','No good thing will he withhold from them that walk uprightly.'],['Ecclesiastes 3:11','He hath made every thing beautiful in his time.'],['Psalm 37:5','Commit thy way unto the LORD; trust also in him; and he shall bring it to pass.'],['Habakkuk 2:3','Though it tarry, wait for it; because it will surely come.'],['Psalm 27:14','Wait on the LORD: be of good courage, and he shall strengthen thine heart.']]},
+child:{w:'child,baby,pregnan,conceive,conception,womb,barren,fruit of,childbirth,safe delivery,=birth,=twins,=infertility,=kids,=son,=daughter,=toddler,=newborn',p:'Nothing is too hard for You; bless the fruit of the womb, keep every child safe and let me testify with joy.',v:[['Psalm 113:9','He maketh the barren woman to keep house, and to be a joyful mother of children.'],['1 Samuel 1:27','For this child I prayed; and the LORD hath given me my petition.'],['Genesis 18:14','Is any thing too hard for the LORD?'],['Psalm 127:3','Lo, children are an heritage of the LORD.'],['Psalm 128:3','Thy children like olive plants round about thy table.'],['Deuteronomy 7:14','There shall not be male or female barren among you.'],['Exodus 23:26','There shall nothing cast their young, nor be barren, in thy land.'],['Isaiah 66:9','Shall I bring to the birth, and not cause to bring forth? saith the LORD.'],['Proverbs 22:6','Train up a child in the way he should go.']]},
+protect:{w:'protect,safe,danger,enemy,enemies,accident,secur,attack,violence,robber,under attack,=harm,=evil,=thief,=witchcraft,=war,=kidnap,=terror',p:'Cover me and mine under Your wings; every weapon formed against us shall not prosper.',v:[['Psalm 91:11','He shall give his angels charge over thee, to keep thee in all thy ways.'],['Isaiah 54:17','No weapon that is formed against thee shall prosper.'],['Psalm 121:7','The LORD shall preserve thee from all evil.'],['2 Thessalonians 3:3','The Lord is faithful, who shall stablish you, and keep you from evil.'],['Psalm 91:1','He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty.'],['Proverbs 18:10','The name of the LORD is a strong tower: the righteous runneth into it, and is safe.'],['Psalm 46:1','God is our refuge and strength, a very present help in trouble.'],['Deuteronomy 31:6','Be strong and of a good courage, fear not: for the LORD thy God, he it is that doth go with thee.'],['Isaiah 41:10','Fear thou not; for I am with thee.']]},
+peace:{w:'peace,anxi,fear,worr,stress,panic,trauma,sleep,depress,grief,mourn,lonel,bereav,hopeless,overwhelm,discourag,heartbr,=sad,=tired,=loss,=cry,=crying,=burnout,=mental',p:'Calm every storm in my heart; I cast my cares on You and receive Your peace which passes understanding.',v:[['John 14:27','Peace I leave with you, my peace I give unto you.'],['Philippians 4:6-7','In every thing by prayer... let your requests be made known unto God.'],['Isaiah 26:3','Thou wilt keep him in perfect peace, whose mind is stayed on thee.'],['Psalm 34:18','The LORD is nigh unto them that are of a broken heart.'],['1 Peter 5:7','Casting all your care upon him; for he careth for you.'],['Matthew 11:28','Come unto me, all ye that labour and are heavy laden, and I will give you rest.'],['Psalm 23:4','Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me.'],['Revelation 21:4','God shall wipe away all tears from their eyes.'],['Psalm 30:5','Weeping may endure for a night, but joy cometh in the morning.']]},
+guide:{w:'guid,direction,decision,purpose,destiny,calling,wisdom,confus,choose,choice,clarity,which way,next step,=plan,=ministry,=vision',p:'Give me wisdom and clear direction; order my steps and make plain the path You have prepared.',v:[['Proverbs 3:5-6','Trust in the LORD with all thine heart... and he shall direct thy paths.'],['Psalm 32:8','I will instruct thee and teach thee in the way which thou shalt go.'],['James 1:5','If any of you lack wisdom, let him ask of God.'],['Jeremiah 29:11','I know the thoughts that I think toward you, saith the LORD, thoughts of peace.'],['Psalm 119:105','Thy word is a lamp unto my feet, and a light unto my path.'],['Proverbs 16:9','A man’s heart deviseth his way: but the LORD directeth his steps.'],['Isaiah 30:21','Thine ears shall hear a word behind thee, saying, This is the way, walk ye in it.'],['Psalm 37:23','The steps of a good man are ordered by the LORD.'],['Proverbs 2:6','The LORD giveth wisdom.']]},
+school:{w:'exam,school,study,admission,scholar,grade,graduat,academic,degree,university,college,student,=test,=class,=results,=jamb,=waec,=thesis,=lecturer',p:'Grant understanding, memory and favour; let Your wisdom rest upon me and crown my effort with success.',v:[['Daniel 1:17','God gave them knowledge and skill in all learning and wisdom.'],['Philippians 4:13','I can do all things through Christ which strengtheneth me.'],['Isaiah 54:13','All thy children shall be taught of the LORD; and great shall be the peace of thy children.'],['Proverbs 4:7','Wisdom is the principal thing; therefore get wisdom: and with all thy getting get understanding.'],['Psalm 119:130','The entrance of thy words giveth light; it giveth understanding.'],['2 Timothy 2:15','Study to shew thyself approved unto God.'],['Proverbs 1:7','The fear of the LORD is the beginning of knowledge.'],['Job 32:8','The inspiration of the Almighty giveth them understanding.'],['Proverbs 2:6','The LORD giveth wisdom: out of his mouth cometh knowledge and understanding.']]},
+travel:{w:'visa,travel,immigr,abroad,relocat,passport,flight,journey,border,airport,migrat,=trip,=embassy',p:'Go before me, open every door and keep me in all my coming and going; grant favour with every authority.',v:[['Psalm 121:8','The LORD shall preserve thy going out and thy coming in.'],['Exodus 23:20','Behold, I send an Angel before thee, to keep thee in the way.'],['Genesis 28:15','I am with thee, and will keep thee in all places whither thou goest.'],['Isaiah 43:2','When thou passest through the waters, I will be with thee.'],['Joshua 1:9','The LORD thy God is with thee whithersoever thou goest.'],['Proverbs 21:1','The king’s heart is in the hand of the LORD... he turneth it whithersoever he will.'],['Nehemiah 2:8','The king granted me, according to the good hand of my God upon me.'],['Genesis 39:21','The LORD was with Joseph, and shewed him mercy, and gave him favour.'],['Psalm 139:9-10','Even there shall thy hand lead me, and thy right hand shall hold me.']]},
+free:{w:'addict,deliver,bondage,curse,nightmare,habit,porn,alcohol,smok,drug,oppress,demon,generational,stronghold,=spirit,=chains,=freedom',p:'In the name of Jesus I break every chain, habit and curse; the Son has made me free indeed.',v:[['John 8:36','If the Son therefore shall make you free, ye shall be free indeed.'],['Luke 10:19','I give unto you power over all the power of the enemy.'],['Psalm 107:14','He brought them out of darkness, and brake their bands in sunder.'],['Galatians 5:1','Stand fast therefore in the liberty wherewith Christ hath made us free.'],['Romans 6:14','Sin shall not have dominion over you.'],['1 John 4:4','Greater is he that is in you, than he that is in the world.'],['2 Corinthians 10:4','The weapons of our warfare are mighty through God to the pulling down of strong holds.'],['Isaiah 61:1','To proclaim liberty to the captives, and the opening of the prison to them that are bound.'],['Colossians 1:13','Who hath delivered us from the power of darkness.']]},
+faith:{w:'salvat,saved,backslid,repent,holy spirit,faith,revival,baptis,born again,prayer life,=sin,=jesus,=church,=spiritual,=unsaved',p:'Increase my faith, renew my heart and draw me closer to You; let salvation be sure and revival fresh in me and my household.',v:[['Romans 10:9','If thou shalt confess with thy mouth the Lord Jesus... thou shalt be saved.'],['2 Corinthians 5:17','If any man be in Christ, he is a new creature.'],['Hebrews 11:6','Without faith it is impossible to please him.'],['Ephesians 2:8','By grace are ye saved through faith.'],['Romans 10:17','Faith cometh by hearing, and hearing by the word of God.'],['John 3:16','God so loved the world, that he gave his only begotten Son.'],['Luke 15:7','Joy shall be in heaven over one sinner that repenteth.'],['Joel 2:28','I will pour out my spirit upon all flesh.'],['Hebrews 12:2','Looking unto Jesus the author and finisher of our faith.']]},
+restore:{w:'restor,lost,broken,reconcil,forgiv,mend,bitter,betray,offen,hurt,rebuild,revive,=wasted,=ruined,=trust',p:'Restore what has been lost or broken; heal wounds, reconcile hearts and renew the years the locust has eaten.',v:[['Joel 2:25','I will restore to you the years that the locust hath eaten.'],['Psalm 51:10','Create in me a clean heart, O God; and renew a right spirit within me.'],['1 John 1:9','If we confess our sins, he is faithful and just to forgive us our sins.'],['Ephesians 4:32','Be ye kind one to another, tenderhearted, forgiving one another.'],['Isaiah 61:7','For your shame ye shall have double.'],['Psalm 23:3','He restoreth my soul.'],['Job 42:10','The LORD gave Job twice as much as he had before.'],['Zechariah 9:12','Even to day do I declare that I will render double unto thee.'],['Matthew 5:24','First be reconciled to thy brother, and then come and offer thy gift.']]},
+breakthrough:{w:'breakthrough,favour,favor,open door,stagnat,delay,elevat,miracle,impossible,change my story,stuck,=blessing,=increase,=turnaround,=victory',p:'Do a new thing; remove every delay and barrier and lift me by Your hand into Your promise.',v:[['Isaiah 43:19','Behold, I will do a new thing; now it shall spring forth.'],['Luke 1:37','For with God nothing shall be impossible.'],['Ephesians 3:20','Able to do exceeding abundantly above all that we ask or think.'],['Psalm 75:6-7','Promotion cometh neither from the east, nor from the west... God is the judge.'],['Isaiah 45:2','I will go before thee, and make the crooked places straight.'],['Micah 2:13','The breaker is come up before them... and the LORD on the head of them.'],['Galatians 6:9','Let us not be weary in well doing: for in due season we shall reap, if we faint not.'],['Jeremiah 32:27','Behold, I am the LORD, the God of all flesh: is there any thing too hard for me?'],['Genesis 26:12','Isaac sowed in that land, and received in the same year an hundredfold: and the LORD blessed him.']]}};
+const ANY={p:'Father, hear my cry and answer according to Your will and Your riches in glory.',v:[['Matthew 7:7','Ask, and it shall be given you; seek, and ye shall find.'],['Mark 11:24','What things soever ye desire, when ye pray, believe that ye receive them.'],['John 14:13-14','Whatsoever ye shall ask in my name, that will I do.'],['Hebrews 4:16','Let us therefore come boldly unto the throne of grace.'],['Psalm 50:15','Call upon me in the day of trouble: I will deliver thee, and thou shalt glorify me.'],['Isaiah 65:24','Before they call, I will answer; and while they are yet speaking, I will hear.'],['Psalm 46:10','Be still, and know that I am God.'],['Romans 8:28','All things work together for good to them that love God.']]};
+/* Scriptures about PRAYER (one per prayer day, plus full list) and about TESTIMONY */
+const PB=[['1 Thessalonians 5:17','Pray without ceasing.'],['Philippians 4:6','In every thing by prayer and supplication with thanksgiving let your requests be made known unto God.'],['James 5:16','The effectual fervent prayer of a righteous man availeth much.'],['Luke 18:1','Men ought always to pray, and not to faint.'],['Matthew 6:6','Pray to thy Father which is in secret; and thy Father which seeth in secret shall reward thee openly.'],['Jeremiah 33:3','Call unto me, and I will answer thee, and shew thee great and mighty things, which thou knowest not.'],['1 John 5:14','If we ask any thing according to his will, he heareth us.'],['Matthew 18:19','If two of you shall agree on earth as touching any thing that they shall ask, it shall be done for them.'],['Psalm 145:18','The LORD is nigh unto all them that call upon him, to all that call upon him in truth.'],['Romans 8:26','The Spirit also helpeth our infirmities: for we know not what we should pray for as we ought.'],['Ephesians 6:18','Praying always with all prayer and supplication in the Spirit.'],['John 15:7','If ye abide in me, and my words abide in you, ye shall ask what ye will, and it shall be done unto you.']];
+const TB=[['Psalm 107:2','Let the redeemed of the LORD say so, whom he hath redeemed from the hand of the enemy.'],['Revelation 12:11','They overcame him by the blood of the Lamb, and by the word of their testimony.'],['Psalm 66:16','Come and hear, all ye that fear God, and I will declare what he hath done for my soul.'],['Mark 5:19','Go home to thy friends, and tell them how great things the Lord hath done for thee.'],['Psalm 126:3','The LORD hath done great things for us; whereof we are glad.'],['Psalm 40:3','He hath put a new song in my mouth, even praise unto our God.'],['Psalm 118:17','I shall not die, but live, and declare the works of the LORD.'],['Luke 8:39','Return to thine own house, and shew how great things God hath done unto thee.'],['Psalm 9:1','I will praise thee, O LORD, with my whole heart; I will shew forth all thy marvellous works.']];
+const tvh=i=>`<small style="color:var(--g)">📣 SCRIPTURE ON TESTIMONY</small><p>${esc(TB[i%TB.length][1])}</p><b>${esc(TB[i%TB.length][0])}</b>`;
+const tvs=id=>TB[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%TB.length];
+/* Ranking: score each topic; ties go to whichever topic is mentioned first; a 2nd topic only when it is strong enough */
+function rank(txt){txt=' '+txt.toLowerCase().replace(/[^a-z' -]/g,' ')+' ';const tk=txt.match(/[a-z']+/g)||[];
+ const R=Object.entries(T).map(([k,o])=>{let s=0,at=1e9;o.w.split(',').forEach(w=>{let h=0,i=-1;
+  if(w[0]==='='){i=tk.indexOf(w.slice(1));h=i>=0?3:0}else if(w.includes(' ')){if(txt.includes(w)){h=4;i=Math.max(0,tk.indexOf(w.split(' ')[0]))}}else{i=tk.findIndex(t=>t.startsWith(w));h=i>=0?2:0}
+  if(h){s+=h;at=Math.min(at,i)}});return[k,s,at]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+ if(!R.length)return[];const out=[R[0][0]];if(R[1]&&R[1][1]>=Math.max(3,R[0][1]*.5))out.push(R[1][0]);return out}
+/* No-repeat picking: skip verses already used in this submission; prefer verses not used in the previous prayer */
+const bank=k=>k==='any'?ANY:T[k];
+function take(k,n,st,used,avoid){const v=bank(k).v,out=[];for(const pass of[0,1])for(let i=0;i<v.length&&out.length<n;i++){const x=v[(st+i)%v.length];if(used.has(x[0])||(!pass&&avoid.has(x[0])))continue;out.push(x);used.add(x[0])}return out}
+function gen(txt,round=1,used=new Set(),avoid=new Set()){const tp=rank(txt),st=((round-1)*3)%8;let L=[];
+ if(!tp.length)L=take('any',3,st,used,avoid);else{L=take(tp[0],tp.length>1?2:3,st,used,avoid);if(tp[1])L.push(...take(tp[1],1,st,used,avoid))}
+ for(const k of[...tp,'any']){if(L.length>=3)break;L.push(...take(k,3-L.length,st+3,used,avoid))}
+ L.push(...take('any',1,st,used,avoid));return{topics:tp,scriptures:L.map(([ref,text])=>({ref,text}))}}
+const mkItems=(texts,round,prev=[])=>{const used=new Set(),avoid=new Set(prev);return texts.map(x=>{const g=gen(x,round,used,avoid);return{text:x,topics:g.topics,scriptures:g.scriptures}})};
+const prevRefs=()=>{const P=me?.prayers||[],l=P[P.length-1];return l?l.items.flatMap(i=>i.scriptures.map(s=>s.ref)):[]};
+/* Written prayer varies by opener / closing / verses so no two requests read alike */
+const OP=['Father, in the name of Jesus, concerning','Lord Jesus, I lay before You','Almighty God, regarding','Heavenly Father, I stand on Your word for','Righteous Father, I bring to Your throne','Lord of hosts, I commit into Your hands'];
+const EN=['In Jesus’ name, Amen.','I receive it by faith. Amen.','Let Your will be done. Amen.','To You be all the glory. Amen.','I thank You in advance. Amen.','It is settled in heaven. Amen.'];
+const prayerFor=(it,round=1)=>{const tp=it.topics||rank(it.text),h=[...it.text].reduce((a,c)=>a+c.charCodeAt(0),0)+round,s=it.scriptures||[];
+ return`${OP[h%6]} "${it.text.slice(0,120)}": `+(tp.length?tp.map(k=>T[k].p):[ANY.p]).join(' ')+(s[0]?` I stand on ${s[0].ref}${s[1]?' and '+s[1].ref:''}.`:'')+' '+EN[(h+s.length)%6]};
+/* General prayer: a focus for each of the 7 days */
+const GP=[['Adoration & Thanksgiving','Father, You are great and worthy to be praised. Thank You for life, grace, and every prayer You have already answered. I magnify Your name above every challenge.'],
+['Repentance & Cleansing','Lord, cleanse me from every sin. Wash me in the blood of Jesus, forgive me as I forgive others, and create in me a clean heart so my prayers are not hindered.'],
+['Faith & Surrender','Father, I surrender my plans, fears and timelines. I trust You completely; my faith is anchored in Your word and I believe I receive what I ask.'],
+['Declaration of Promises','I declare that You are faithful to perform Your word. What You promised, You will do. No word of Yours returns void, and my situation must align with Your promise.'],
+['Warfare & Breakthrough','In the name of Jesus, every power resisting my prayers is broken. I take authority over delay, fear and opposition; chains fall and doors open.'],
+['Intercession','Lord, bless my family, my church, my nation and Pastors of IPIN’s ministry. Let salvation, healing and peace flow to every household I lift up today.'],
+['Thanksgiving & Sealing','Thank You, Lord, for hearing and answering. I seal these seven days with the blood of Jesus and receive my testimony in Your time. All glory to You!']];
+const LORD='Our Father which art in heaven, Hallowed be thy name. Thy kingdom come, Thy will be done in earth, as it is in heaven. Give us this day our daily bread. And forgive us our debts, as we forgive our debtors. And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen. (Matthew 6:9-13)';
+const CLOSE='Father, we thank You for hearing us. We commit every request into Your hands, and we receive Your answer by faith. In the mighty name of Jesus Christ, Amen. 🙌';
+
+/* ===== helpers ===== */
+function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),5000)}
+const notify=(uid,msg)=>db.collection('notifications').add({uid,msg,at:TS(),read:false});
+function comp(f,max,q){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};i.onerror=()=>rej(Error('Bad image'));i.src=URL.createObjectURL(f)})}
+const imgs=(fs,n)=>Promise.all([...fs].slice(0,n).map(f=>comp(f,720,.55)));
+const car=a=>a?.length?`<div class="car">${a.map(u=>`<img src="${u}" alt="Testimony photo">`).join('')}</div>`:'';
+function vid(u){if(!u)return'';const y=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+ if(y)return`<iframe class="v" src="https://www.youtube.com/embed/${y[1]}" allowfullscreen loading="lazy"></iframe>`;
+ if(/\.(mp4|webm|ogg)(\?|$)/i.test(u))return`<video src="${esc(u)}" controls playsinline preload="none"></video>`;
+ return`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--g)">▶ Watch video</a>`}
+const vp=(id,v)=>`<div class="vp" data-t="${id}" data-k="${v.key}" data-n="${v.n}" data-y="${esc(v.type)}">▶ Play video · ${(v.size/1048576).toFixed(1)} MB</div>`;
+const vmedia=(t,w)=>t[w+'Vid']?vp(t.id,t[w+'Vid']):vid(t[w+'Video']);
+function modal(h,wide){const m=document.createElement('div');m.className='modal'+(wide?' wide':'');m.innerHTML=`<div>${h}<br><button class="alt" onclick="this.closest('.modal').remove()">Close</button></div>`;m.onclick=e=>e.target==m&&m.remove();document.body.append(m)}
+const pdate=t=>ms(t)?new Date(ms(t)).toLocaleString():'';
+const ddate=t=>new Date(ms(t)).toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'short',day:'numeric'});
+const dayVerse=()=>{const all=Object.values(T).flatMap(x=>x.v).concat(ANY.v);return all[Math.floor(Date.now()/DAY)%all.length]};
+const ring=(v,m)=>`<svg class="ring" viewBox="0 0 90 90"><circle cx="45" cy="45" r="36" stroke="#ffffff1a"/><circle cx="45" cy="45" r="36" stroke="var(--g)" stroke-dasharray="${226*Math.min(v,m)/m} 226" transform="rotate(-90 45 45)"/><text x="45" y="51" text-anchor="middle" fill="var(--t)" font-size="20" font-weight="700">${v}/${m}</text></svg>`;
+setInterval(()=>document.querySelectorAll('.car').forEach(c=>{if(c.children.length>1&&!c.matches(':hover')){const w=c.clientWidth;c.scrollTo({left:c.scrollLeft+w>=c.scrollWidth-5?0:c.scrollLeft+w,behavior:'smooth'})}}),3500);
+
+/* ===== Video upload / playback: 20 MB max, stored as chunks in Firestore (no Storage needed) ===== */
+const MAXV=20*1024*1024,CH=600000;
+async function upVid(f,tid,key,cb){if(!f)return null;if(!f.type.startsWith('video/'))throw Error('Choose a video file');if(f.size>MAXV)throw Error('Video must be 20 MB or less');
+ const n=Math.ceil(f.size/CH);for(let i=0;i<n;i++){const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f.slice(i*CH,(i+1)*CH))});
+  await db.collection('vchunks').doc(tid).collection('parts').doc(key+'_'+i).set({uid:me.uid,key,i,d});cb(key,i+1,n)}
+ return{key,n,type:f.type,size:f.size}}
+async function loadV(tid,key,n,type,onp){const ck=tid+key;if(VC[ck])return VC[ck];const parts=[];
+ for(let i=0;i<n;i+=8){const b=await Promise.all(Array.from({length:Math.min(8,n-i)},(_,j)=>db.collection('vchunks').doc(tid).collection('parts').doc(key+'_'+(i+j)).get()));
+  b.forEach(s=>{const bin=atob(s.data().d),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);parts.push(u)});onp(Math.min(i+8,n),n)}
+ return VC[ck]=URL.createObjectURL(new Blob(parts,{type}))}
+document.addEventListener('click',async e=>{
+ const z=e.target.closest('.car img');if(z){return modal(`<img src="${z.src}" alt="" style="width:100%;border-radius:14px">`,1)}
+ const b=e.target.closest('.vp');if(!b||b.dataset.busy)return;b.dataset.busy=1;
+ try{const u=await loadV(b.dataset.t,b.dataset.k,+b.dataset.n,b.dataset.y,(a,n)=>b.textContent=`Loading ${a}/${n}…`);const v=document.createElement('video');v.src=u;v.controls=true;v.autoplay=true;v.playsInline=true;b.replaceWith(v)}
+ catch(x){toast('Video: '+x.message);b.textContent='⚠ Tap to retry';delete b.dataset.busy}});
+
+/* ===== Testimony cards ===== */
+const thumb=(s,l)=>`<div class="th">${s?`<img src="${s}" alt="" loading="lazy">`:'<div class="noimg">🙏</div>'}<span>${l}</span></div>`;
+function tcompact(t,st){TM[t.id]=t;const hv=t.oldVid||t.newVid||t.oldVideo||t.newVideo;
+ return`<div class="card"><div class="row keep" style="justify-content:space-between"><b>${esc(t.userName)}</b><small style="color:var(--m);text-align:right">${ddate(t.approvedAt||t.createdAt)}</small></div>
+ <div style="color:var(--g);font-size:.85rem">🙏 ${esc(t.requestText)}</div><div class="tth">${thumb(t.oldImgs?.[0],'Before')}${thumb(t.newImgs?.[0],'Now')}</div>
+ <p class="clamp">${esc(t.message)}</p><div class="chips" style="margin-bottom:8px">${hv?'<span class="chip">🎬 Video</span>':''}<span class="chip">📷 ${(t.oldImgs?.length||0)+(t.newImgs?.length||0)}</span>${st?`<span class="chip ${t.status=='approved'?'ok':t.status=='rejected'?'no':'wait'}">${t.status}</span>`:''}</div>
+ <button class="gold" style="width:100%" onclick="vm('${t.id}')">View more →</button></div>`}
+const tfull=t=>{TM[t.id]=t;return`<h2>${esc(t.userName)}</h2><p style="color:var(--m)">${ddate(t.approvedAt||t.createdAt)}</p><div class="warn">🙏 Prayer request: ${esc(t.requestText)}</div>
+ <h3 class="b">Before (old state)</h3><p>${esc(t.oldText)}</p>${car(t.oldImgs)}${vmedia(t,'old')}
+ <h3 class="b">Now (current state)</h3><p>${esc(t.newText)}</p>${car(t.newImgs)}${vmedia(t,'new')}
+ <h3 class="b">Testimony</h3><p style="white-space:pre-wrap">${esc(t.message)}</p><p style="margin-top:12px"><b style="color:var(--g)">🙌 All glory to Jesus Christ!</b></p><div class="verse"><small>${tvs(t.id)[0]}</small> ${tvs(t.id)[1]}</div>`};
+const vm=id=>{const t=TM[id];if(t)modal(tfull(t),1)};
+
+/* ===== Auth + shell ===== */
+auth.onAuthStateChanged(async u=>{unsubs.forEach(f=>f());unsubs=[];notes=[];firstSnap=true;
+ if(!u){me=null;nav();return landing()}
+ let s,t=0;do{s=await db.collection('users').doc(u.uid).get();if(s.exists)break;await new Promise(r=>setTimeout(r,700))}while(++t<8);
+ if(!s.exists){toast('Profile not found – contact admin');return}
+ me={uid:u.uid,...s.data()};nav();const isA=me.role==='admin';
+ unsubs.push(db.collection('notifications').where('uid','==',isA?'admin':u.uid).onSnapshot(q=>{
+  if(!firstSnap)q.docChanges().forEach(c=>{if(c.type==='added'){const m=c.doc.data().msg;toast('🔔 '+m);if(/declared|published|prayed for/.test(m))confetti();try{new Notification('Altar of Prayer',{body:m})}catch(e){}}});
+  firstSnap=false;notes=q.docs.map(d=>({id:d.id,...d.data()}));nav()},e=>console.warn(e)));
+ try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+ isA?admin():dash()});
+function nav(){put('#nav',`<b>🕊️ Altar of Prayer</b><button class="alt" onclick="landing()">Testimonies</button>`+
+ (me?`${me.role==='admin'?'<button class="alt" onclick="admin()">Admin</button>':'<button class="alt" onclick="dash()">Dashboard</button>'}<button class="alt" onclick="showNotes()">🔔 ${notes.filter(n=>!n.read).length}</button><button onclick="auth.signOut()">Logout</button>`:`<button class="alt" onclick="loginV()">Login</button><button onclick="regV()">Register</button>`)+`<button class="alt" onclick="tgl()" aria-label="Toggle theme">🌓</button>`)}
+function showNotes(){const L=[...notes].sort((a,b)=>ms(b.at)-ms(a.at));modal('<h3>Notifications</h3>'+(L.map(n=>`<div class="verse">${esc(n.msg)}<br><small>${pdate(n.at)}</small></div>`).join('')||'None yet'));
+ L.filter(n=>!n.read).forEach(n=>db.collection('notifications').doc(n.id).update({read:true}).catch(()=>{}))}
+
+/* ===== Landing: published testimonies, grouped by date ===== */
+const PER={all:'All',day:'Today',week:'This week',month:'This month',year:'This year'};
+function inPer(t,f){if(f==='all')return true;const d=new Date(ms(t.approvedAt||t.createdAt)),n=new Date();
+ if(f==='day')return d.toDateString()===n.toDateString();if(f==='month')return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();if(f==='year')return d.getFullYear()===n.getFullYear();
+ const s=new Date(n);s.setHours(0,0,0,0);s.setDate(s.getDate()-((s.getDay()+6)%7));return d>=s}
+async function landing(){const v=++V,d=dayVerse();
+ app.innerHTML=`<div class="hero"><h1>Glory to Jesus!</h1><p style="color:var(--m)">Prayers answered • Lives transformed • Pastor IPIN's Altar</p>
+ <div class="card" style="max-width:540px;margin:20px auto"><small style="color:var(--g)">VERSE OF THE DAY</small><p>${esc(d[1])}</p><b>${esc(d[0])}</b></div>
+ <div class="card vs" id="tv" data-i="0" style="max-width:540px;margin:12px auto">${tvh(0)}</div>
+ ${me?'':'<button class="gold" onclick="regV()">Join &amp; Submit Your Prayer</button>'}</div>
+ <h2>✨ Testimonies</h2><div class="chips" id="tf" style="margin:10px 0"></div><input id="tq" placeholder="🔍 Search testimonies" oninput="lr()"><div id="tl"><div class="tg"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>`;
+ try{const q=await db.collection('testimonies').where('status','==','approved').get();TL=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>ms(b.approvedAt)-ms(a.approvedAt))}catch(e){TL=[];if(v===V)put('#tl','<p>Testimonies unavailable – publish the Firestore rules.</p>');return}
+ if(v===V)lr()}
+function lr(){if(!$('#tl'))return;const q=($('#tq')?.value||'').toLowerCase(),hit=t=>!q||[t.userName,t.requestText,t.message,t.oldText,t.newText].join(' ').toLowerCase().includes(q);
+ put('#tf',Object.entries(PER).map(([k,l])=>`<button class="${TF===k?'on':'alt'}" onclick="TF='${k}';lr()">${l} (${TL.filter(t=>inPer(t,k)&&hit(t)).length})</button>`).join(''));
+ const L=TL.filter(t=>inPer(t,TF)&&hit(t)),G={};L.forEach(t=>(G[ddate(t.approvedAt||t.createdAt)]??=[]).push(t));
+ put('#tl',Object.entries(G).map(([k,a])=>`<div class="dh">📅 ${k} <small style="color:var(--m)">(${a.length})</small></div><div class="tg">${a.map(t=>tcompact(t)).join('')}</div>`).join('')||'<p style="color:var(--m)">No testimonies for this period yet.</p>')}
+
+/* ===== Register / Login ===== */
+function regV(){V++;app.innerHTML=`<div class="card" style="max-width:480px;margin:auto"><h2>Create account</h2>
+<input id="n" placeholder="Full name" autocomplete="name"><input id="e" type="email" placeholder="Email" autocomplete="email"><input id="p" type="tel" placeholder="Phone (+234...)" autocomplete="tel"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="new-password">
+<div class="row keep"><input id="loc" placeholder="Detecting location…"><button class="alt" type="button" onclick="geo()" style="flex:0">📍</button></div>
+<label style="color:var(--m);font-size:.85rem">Passport photograph (auto-compressed)</label><input id="pp" type="file" accept="image/*">
+<button onclick="reg()" style="width:100%;margin-top:8px">Register</button><p id="er" style="color:var(--bad)"></p></div>`;geo()}
+function geo(){if(!navigator.geolocation)return;
+ navigator.geolocation.getCurrentPosition(async p=>{let l=p.coords.latitude.toFixed(3)+','+p.coords.longitude.toFixed(3);
+  try{const r=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${p.coords.latitude}&lon=${p.coords.longitude}`)).json();l=[r.address.city||r.address.town||r.address.state,r.address.country].filter(Boolean).join(', ')||l}catch(e){}
+  const x=$('#loc');if(x)x.value=l},()=>{const x=$('#loc');if(x)x.placeholder='Type your location'})}
+async function reg(){const g=i=>$('#'+i).value.trim(),f=$('#pp').files[0],er=m=>put('#er',esc(m));
+ const ph=g('p').replace(/[\s-]/g,'');if(!g('n')||!g('e')||!ph||!f||g('pw').length<6)return er('All fields incl. passport required');
+ try{er('Creating…');const pic=await comp(f,240,.7);const c=await auth.createUserWithEmailAndPassword(g('e'),g('pw'));
+ await db.collection('users').doc(c.user.uid).set({name:g('n'),email:g('e'),phone:ph,loc:g('loc'),pic,role:'user',createdAt:TS()});
+ await db.collection('phones').doc(ph).set({email:g('e')});notify('admin','New member: '+g('n'))}catch(e){er(e.message)}}
+function loginV(){V++;app.innerHTML=`<div class="card" style="max-width:400px;margin:auto"><h2>Login</h2><input id="id" placeholder="Email or phone"><input id="pw" type="password" placeholder="Password"><button onclick="login()" style="width:100%">Login</button><p id="er" style="color:var(--bad)"></p></div>`}
+async function login(){try{let id=$('#id').value.trim();if(!id.includes('@')){const d=await db.collection('phones').doc(id.replace(/[\s-]/g,'')).get();if(!d.exists)throw Error('Phone not registered');id=d.data().email}
+ await auth.signInWithEmailAndPassword(id,$('#pw').value)}catch(e){put('#er',esc(e.message))}}
+
+/* ===== User dashboard ===== */
+function dash(){V++;me.tab='p';app.innerHTML=`<h2>Welcome, ${esc(me.name)} 🙏</h2><div id="an"></div><div class="row keep"><button onclick="tab('p')">🙏 Prayer Requests</button><button onclick="tab('g')">📖 General Prayer</button><button onclick="tab('t')">✨ My Testimony</button></div><div id="tb"></div>`;
+ unsubs.push(db.collection('prayers').where('uid','==',me.uid).onSnapshot(q=>{me.prayers=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(a.createdAt)-ms(b.createdAt));analytics();if(me.tab==='p')tab('p')}));
+ unsubs.push(db.collection('testimonies').where('uid','==',me.uid).onSnapshot(q=>{me.tests=q.docs.map(d=>({id:d.id,...d.data()}));analytics();if(me.tab==='t')tab('t')}))}
+function analytics(){const P=me.prayers||[],T2=me.tests||[],items=P.reduce((a,p)=>a+p.items.length,0),days=P.reduce((a,p)=>a+Object.values(p.days||{}).filter(d=>d.s==='approved').length,0),pr=P.filter(p=>p.prayed).length;
+ put('#an',`<div class="card"><div class="row keep"><div class="stat">${ring(days,Math.max(7,P.length*7))}<small>Days declared</small></div><div class="stat">${items}<small>Requests</small></div><div class="stat">${pr}<small>Prayed by Pastor</small></div><div class="stat">${T2.filter(t=>t.status==='approved').length}<small>Testimonies live</small></div></div></div>`)}
+function tab(t){me.tab=t;t==='p'?prayV():t==='g'?genV():testV()}
+function genV(){const P=me.prayers||[],l=P[P.length-1],n=l?Math.min(Object.keys(l.days||{}).length,6):0;
+ put('#tb',`<div class="card"><h3>Lord’s Prayer</h3><p class="pray">${LORD}</p></div>`+GP.map((g,i)=>`<div class="card" ${i===n?'style="border-color:var(--g)"':''}><h3>Day ${i+1}: ${g[0]} ${i===n?'<span class="chip wait">Today’s focus</span>':''}</h3><div class="pray">🙏 ${g[1]}</div></div>`).join('')+`<div class="card"><h3>Closing Prayer</h3><p class="pray">${CLOSE}</p></div><div class="card"><h3>📖 Scriptures on Prayer</h3>${PB.map(v=>`<div class="verse"><small>${v[0]}</small> ${v[1]}</div>`).join('')}</div><div class="card"><h3>📣 Scriptures on Testimony</h3>${TB.map(v=>`<div class="verse"><small>${v[0]}</small> ${v[1]}</div>`).join('')}</div>`)}
+function prayV(){const P=me.prayers||[],last=P[P.length-1],open=!last||Date.now()>=ms(last.createdAt)+7*DAY;let h='';
+ if(open)h+=`<div class="card"><h3>New prayer requests (max 4)</h3>${[1,2,3,4].map(i=>`<textarea class="rq" rows="2" maxlength="500" placeholder="Request ${i}${i>1?' (optional)':''}"></textarea>`).join('')}<div class="row"><button class="gold" onclick="submitReq()">Submit (locks 7 days)</button>
+ ${last?`<button class="alt" onclick="resubmit('${last.id}')">Resubmit Prayer ${last.round} as Prayer ${last.round+1}</button>`:''}</div></div>`;
+ else h+=`<div class="card warn">⏳ Next submission opens ${new Date(ms(last.createdAt)+7*DAY).toLocaleString()}</div>`;
+ h+=[...P].reverse().map(p=>{const d=p.days||{},n=Object.keys(d).length,ap=Object.values(d).filter(x=>x.s==='approved').length,pend=Object.values(d).some(x=>x.s==='pending'),today=Object.values(d).some(x=>new Date(ms(x.at)).toDateString()===new Date().toDateString()),can=n<7&&!pend&&!today,dn=Math.max(1,Math.min(pend?n:n+1,7));
+ return `<div class="card"><h3>Prayer ${p.round} ${p.prayed?'<span class="chip ok">✔ Prayed for by Pastor IPIN</span>':''}</h3>
+ <div class="candles">${[1,2,3,4,5,6,7].map(i=>`<span class="${d[i]?.s==='approved'?'on':''}">🕯️</span>`).join('')}</div>
+ <div class="chips">${[1,2,3,4,5,6,7].map(i=>`<span class="chip ${d[i]?.s==='approved'?'ok':d[i]?'wait':''}">Day ${i}${d[i]?.s==='approved'?' ✔':d[i]?' ⏳':''}</span>`).join('')}</div>
+ ${ap<7?`<div class="warn"><b>Day ${dn} focus: ${GP[dn-1][0]}</b><p>${GP[dn-1][1]}</p><div class="verse"><small>📖 ${PB[(dn-1)%PB.length][0]}</small> ${PB[(dn-1)%PB.length][1]}</div><button class="gold" onclick="room('${p.id}')">🕊️ Enter Prayer Room</button></div>`+p.items.map((it,i)=>`<div class="req"><b>${i+1}. ${esc(it.text)}</b>${(it.topics||[]).length?`<div class="chips" style="margin:4px 0">${it.topics.map(k=>`<span class="chip">#${k}</span>`).join('')}</div>`:''}<div class="pray">🙏 <i>${esc(prayerFor(it,p.round))}</i></div>${it.scriptures.map(s=>`<label class="verse"><input type="checkbox" class="ck${p.id}" data-i="${i}"> <small>${esc(s.ref)}</small> ${esc(s.text)}</label>`).join('')}</div>`).join('')+`<div class="pray">${CLOSE}</div><textarea id="rf${p.id}" rows="2" placeholder="Today's reflection / declaration (optional)"></textarea>`:'<p style="margin-top:10px">🎉 Cycle complete. Glory to Jesus!</p>'}
+ <button ${can&&ap<7?'':'disabled'} onclick="submitDay('${p.id}',${n+1})" style="margin-top:8px">${ap>=7?'Cycle complete 🎉':pend?'Awaiting admin approval':today?'Come back tomorrow':'Submit Day '+(n+1)+' prayer'}</button></div>`}).join('');
+ put('#tb',h)}
+async function submitReq(){const t=[...document.querySelectorAll('.rq')].map(x=>x.value.trim()).filter(Boolean).slice(0,4);if(!t.length)return toast('Enter at least one request');await mk(mkItems(t,1,prevRefs()),1)}
+async function resubmit(id){const p=me.prayers.find(x=>x.id==id);await mk(mkItems(p.items.map(i=>i.text),p.round+1,prevRefs()),p.round+1)}
+async function mk(items,round){await db.collection('prayers').add({uid:me.uid,userName:me.name,pic:me.pic||'',items,round,days:{},prayed:false,createdAt:TS()});notify('admin',`${me.name} submitted Prayer ${round} (${items.length} requests)`);toast('Submitted. We stand with you in prayer 🙏')}
+async function submitDay(id,n){const p=me.prayers.find(x=>x.id==id);
+ for(let i=0;i<p.items.length;i++)if(document.querySelectorAll(`.ck${id}[data-i="${i}"]:checked`).length<3)return toast(`Pray at least 3 scriptures for request ${i+1}`);
+ await db.collection('prayers').doc(id).update({['days.'+n]:{s:'pending',at:firebase.firestore.Timestamp.now(),note:($('#rf'+id)?.value||'').slice(0,500)}});notify('admin',`${me.name} submitted Day ${n} for approval`);toast('Day '+n+' submitted for approval')}
+
+/* ===== Testimony form ===== */
+function testV(){const T2=me.tests||[],opts=(me.prayers||[]).flatMap(p=>p.items.map((it,i)=>`<option value="${p.id}|${i}">Prayer ${p.round}: ${esc(it.text.slice(0,60))}</option>`));
+ put('#tb',`<div class="card warn">${tvh(new Date().getDate())}</div><div class="card"><h3>Create testimony</h3><select id="tr">${opts.join('')||'<option value="">Submit a prayer first</option>'}</select>
+ <h3 class="b">Old state</h3><textarea id="ot" rows="2" placeholder="Describe the situation before"></textarea><label>Photos (max 3)</label><input id="oi" type="file" accept="image/*" multiple>
+ <label>🎬 Video (max 20 MB)</label><input id="ovf" type="file" accept="video/*"><input id="ov" placeholder="…or paste a YouTube / .mp4 link">
+ <h3 class="b">Current state</h3><textarea id="nt" rows="2" placeholder="Describe what God did"></textarea><label>Photos (max 3)</label><input id="ni" type="file" accept="image/*" multiple>
+ <label>🎬 Video (max 20 MB)</label><input id="nvf" type="file" accept="video/*"><input id="nv" placeholder="…or paste a YouTube / .mp4 link">
+ <textarea id="tm" rows="4" placeholder="Your testimony… give glory to Jesus!"></textarea>
+ <label><input type="checkbox" id="cs"> I consent to publish this testimony if approved</label>
+ <button class="gold" id="tbn" onclick="sendTest()" style="width:100%;margin-top:8px">Submit for approval</button></div>`+
+ (T2.length?'<h3>My testimonies</h3><div class="tg">'+T2.sort((a,b)=>ms(b.createdAt)-ms(a.createdAt)).map(t=>tcompact(t,1)).join('')+'</div>':''))}
+async function sendTest(){const[v,i]=($('#tr').value||'|').split('|'),g=x=>$('#'+x);if(!v||!g('tm').value.trim()||!g('cs').checked)return toast('Select request, write message and tick consent');
+ for(const x of['ovf','nvf']){const f=g(x).files[0];if(f&&f.size>MAXV)return toast('Each video must be 20 MB or less')}
+ const b=g('tbn');b.disabled=true;b.textContent='Compressing photos…';const p=me.prayers.find(x=>x.id==v),tid=db.collection('testimonies').doc().id;
+ try{const oi=await imgs(g('oi').files,3),ni=await imgs(g('ni').files,3);if(JSON.stringify([oi,ni]).length>880000)throw Error('Photos too large – use fewer');
+ const cb=(k,i2,n)=>b.textContent=`Uploading ${k==='o'?'before':'now'} video ${i2}/${n}…`;
+ const oV=await upVid(g('ovf').files[0],tid,'o',cb),nV=await upVid(g('nvf').files[0],tid,'n',cb);
+ await db.collection('testimonies').doc(tid).set({uid:me.uid,userName:me.name,prayerId:v,requestText:p.items[i].text,oldText:g('ot').value.trim(),newText:g('nt').value.trim(),oldImgs:oi,newImgs:ni,oldVid:oV,newVid:nV,oldVideo:g('ov').value.trim(),newVideo:g('nv').value.trim(),message:g('tm').value.trim(),status:'pending',createdAt:TS()});
+ notify('admin','New testimony from '+me.name);toast('Testimony sent for approval ✨');testV()}catch(e){toast(e.message);b.disabled=false;b.textContent='Submit for approval'}}
+
+/* ===== Admin ===== */
+function admin(){V++;app.innerHTML=`<h2>Admin – Pastor IPIN</h2><div id="ast"></div>
+<div class="row keep"><button onclick="aTab('q')">Prayer Queue</button><button onclick="aTab('d')">Days</button><button onclick="aTab('t')">Testimonies</button></div>
+<div class="row"><select id="per" onchange="aRender()"><option value="day">Group by day</option><option value="week">Group by week</option><option value="month">Group by month</option><option value="year">Group by year</option></select><input id="sq" placeholder="🔍 Search name" oninput="aRender()"><button class="alt" onclick="csv()">⬇ Export CSV</button></div><div id="ab"></div>`;
+ window.AT='q';unsubs.push(db.collection('prayers').orderBy('createdAt').onSnapshot(q=>{window.AP=q.docs.map(d=>({id:d.id,...d.data()}));aRender()}));
+ unsubs.push(db.collection('testimonies').onSnapshot(q=>{window.AT_=q.docs.map(d=>({id:d.id,...d.data()}));aRender()}))}
+function aTab(t){window.AT=t;aRender()}
+function bucket(t,per){const d=new Date(ms(t));if(per==='year')return''+d.getFullYear();if(per==='month')return d.toLocaleString('default',{month:'long',year:'numeric'});
+ if(per==='week'){const x=new Date(d);x.setDate(d.getDate()-((d.getDay()+6)%7));return'Week of '+x.toLocaleDateString()}return d.toDateString()}
+function aRender(){if(!window.AP||!$('#ab'))return;const P=AP,T2=window.AT_||[],per=$('#per').value,q=($('#sq').value||'').toLowerCase(),F=P.filter(p=>!q||(p.userName||'').toLowerCase().includes(q));
+ put('#ast',`<div class="card row keep"><div class="stat">${P.length}<small>Total</small></div><div class="stat">${P.filter(p=>!p.prayed).length}<small>Awaiting prayer</small></div><div class="stat">${P.reduce((a,p)=>a+Object.values(p.days||{}).filter(d=>d.s==='pending').length,0)}<small>Days pending</small></div><div class="stat">${T2.filter(t=>t.status==='pending').length}<small>Testimonies pending</small></div></div>`);
+ let h='';
+ if(AT==='q'){const B={};F.forEach(p=>(B[bucket(p.createdAt,per)]??=[]).push(p));
+  h=Object.entries(B).reverse().map(([k,L])=>`<h3 class="b">${k} <small style="color:var(--m)">(${L.length})</small></h3><div class="grid">${L.map(p=>`<div class="cell"><img class="av" src="${p.pic||''}" alt="" onclick="aOpen('${p.id}')"><br>${esc(p.userName)}<br>${p.prayed?'✅':'🕯️'}</div>`).join('')}</div>`).join('')||'<p>No requests.</p>'}
+ if(AT==='d')h=P.flatMap(p=>Object.entries(p.days||{}).filter(([k,d])=>d.s==='pending').map(([k,d])=>`<div class="card"><b>${esc(p.userName)}</b> – Prayer ${p.round}, Day ${k}<p style="color:var(--m)">${esc(d.note||'')}</p><div class="row keep"><button onclick="approveDay('${p.id}',${k})">Approve &amp; declare</button><button class="bad" onclick="retDay('${p.id}',${k})">Return</button></div></div>`)).join('')||'<p>No pending days.</p>';
+ if(AT==='t')h=[...T2].sort((a,b)=>ms(a.createdAt)-ms(b.createdAt)).map(t=>`<div class="card"><span class="chip ${t.status=='approved'?'ok':t.status=='rejected'?'no':'wait'}">${t.status}</span>${tfull(t)}
+ <div class="row keep" style="margin-top:10px">${t.status!='approved'?`<button class="gold" onclick="appT('${t.id}','${t.uid}',1)">Approve &amp; Publish</button>`:`<button class="alt" onclick="appT('${t.id}','${t.uid}',0)">Unpublish</button>`}${t.status=='pending'?`<button class="bad" onclick="rejT('${t.id}','${t.uid}')">Reject</button>`:''}</div></div>`).join('')||'<p>None.</p>';
+ put('#ab',h)}
+let UD={};
+async function aOpen(id){const p=AP.find(x=>x.id==id),s=await db.collection('users').doc(p.uid).get(),u=s.data()||{},all=AP.filter(x=>x.uid==p.uid);
+ clearTimeout(UD.t);UD={u,show:false};
+ modal(`<div style="text-align:center"><img class="av" src="${p.pic||''}" alt="" style="width:120px;height:120px"><h3>${esc(u.name)}</h3><div id="ud"></div></div>`+
+ all.map(x=>`<div class="card"><b>Prayer ${x.round}</b> <small>${pdate(x.createdAt)}</small>${x.items.map((it,i)=>`<p>${i+1}. ${esc(it.text)} ${(it.topics||[]).map(k=>`<span class="chip">#${k}</span>`).join(' ')}</p>`).join('')}<div class="chips">${[1,2,3,4,5,6,7].map(i=>`<span class="chip ${x.days?.[i]?.s=='approved'?'ok':x.days?.[i]?'wait':''}">D${i}</span>`).join('')}</div>
+ ${x.prayed?'<span class="chip ok">Prayed '+pdate(x.prayedAt)+'</span>':`<button class="gold" style="margin-top:8px" onclick="markPrayed('${x.id}','${x.uid}')">Mark prayed (Pastor IPIN)</button>`}</div>`).join(''));udr()}
+function udr(){const u=UD.u||{},s=UD.show,L=(i,h)=>`<p>${i} ${s?h:'<span class="mk">••••••••••••</span>'}</p>`;
+ put('#ud',L('📧',`<a href="mailto:${esc(u.email)}" style="color:var(--g)">${esc(u.email)}</a>`)+L('📞',`<a href="tel:${esc(u.phone)}" style="color:var(--g)">${esc(u.phone)}</a>`)+`<p>📍 ${esc(u.loc)}</p><button class="${s?'alt':'gold'}" onclick="tUD()">${s?'🙈 Hide details':'👁 Show details'}</button><p style="font-size:.72rem;color:var(--m)">${s?'Auto-hides after 60 seconds':'Email and phone are hidden by default'}</p>`)}
+function tUD(){UD.show=!UD.show;clearTimeout(UD.t);if(UD.show)UD.t=setTimeout(()=>{UD.show=false;udr()},60000);udr()}
+async function markPrayed(id,uid){await db.collection('prayers').doc(id).update({prayed:true,prayedAt:TS()});await notify(uid,'Your prayer requests have been prayed for by Pastor IPIN 🙏');document.querySelector('.modal')?.remove();toast('Marked prayed & user notified')}
+async function approveDay(id,n){const p=AP.find(x=>x.id==id);await db.collection('prayers').doc(id).update({['days.'+n+'.s']:'approved'});await notify(p.uid,`Day ${n} of Prayer ${p.round} declared ✔${n==7?' – cycle complete! Glory to Jesus 🎉':''}`)}
+async function retDay(id,n){const p=AP.find(x=>x.id==id);await db.collection('prayers').doc(id).update({['days.'+n]:DEL()});await notify(p.uid,`Day ${n} needs to be prayed again – please resubmit.`)}
+async function appT(id,uid,on){await db.collection('testimonies').doc(id).update(on?{status:'approved',approvedAt:TS()}:{status:'pending'});if(on)await notify(uid,'Your testimony is approved and published. Glory to Jesus! 🎉')}
+async function rejT(id,uid){await db.collection('testimonies').doc(id).update({status:'rejected'});await notify(uid,'Your testimony was not approved for publishing.')}
+function csv(){const r=[['Name','Round','Created','Prayed','Requests']].concat(AP.map(p=>[p.userName,p.round,pdate(p.createdAt),p.prayed?'yes':'no',p.items.map(i=>i.text).join(' | ')]));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.map(x=>x.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}));a.download='prayers.csv';a.click()}
+
+/* ===== Prayer Room: guided, full-screen, read-aloud prayer ===== */
+const S1=a=>({ref:a[0],text:a[1]});
+function room(id){const p=me.prayers.find(x=>x.id==id),d=p.days||{},n=Object.keys(d).length,pend=Object.values(d).some(x=>x.s==='pending'),dn=Math.max(1,Math.min(pend?n:n+1,7));
+ window.RM={i:0,S:[{t:`Day ${dn}: ${GP[dn-1][0]}`,x:GP[dn-1][1],v:[S1(PB[(dn-1)%PB.length])]},...p.items.map((it,i)=>({t:`Request ${i+1}: ${it.text}`,x:prayerFor(it,p.round),v:it.scriptures})),{t:'Closing prayer',x:CLOSE,v:[S1(TB[dn%TB.length])]}]};
+ const m=document.createElement('div');m.className='modal wide';m.id='room';m.innerHTML='<div id="rmi"></div>';document.body.append(m);rmr()}
+function rmr(){const s=RM.S[RM.i],last=RM.i===RM.S.length-1;
+ put('#rmi',`<div class="rm"><div class="bar" style="width:${(RM.i+1)/RM.S.length*100}%"></div><small>${RM.i+1} / ${RM.S.length}</small><h2>${esc(s.t)}</h2><div class="orb"></div><p class="pray">${esc(s.x)}</p>${s.v.map(v=>`<div class="verse" style="text-align:left"><small>${esc(v.ref)}</small> ${esc(v.text)}</div>`).join('')}
+ <div class="row keep" style="margin-top:12px"><button class="alt" onclick="rmg(-1)" ${RM.i?'':'disabled'}>◀</button><button class="alt" onclick="rmsp()">🔊</button><button onclick="rmg(1)">${last?'Amen 🙌':'Next ▶'}</button></div>
+ <button class="alt" onclick="try{speechSynthesis.cancel()}catch(e){};$('#room')?.remove()" style="width:100%;margin-top:8px">Leave room</button></div>`)}
+function rmg(d){try{speechSynthesis.cancel()}catch(e){}RM.i+=d;if(RM.i>=RM.S.length){$('#room')?.remove();confetti();return toast('Amen 🙌 Now tick your scriptures and submit today’s prayer')}rmr()}
+function rmsp(){const s=RM.S[RM.i];try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s.t+'. '+s.x))}catch(e){toast('Read-aloud not supported on this device')}}
+setInterval(()=>{const e=$('#tv');if(!e)return;const i=(+e.dataset.i+1)%TB.length;e.dataset.i=i;e.style.opacity=0;setTimeout(()=>{e.innerHTML=tvh(i);e.style.opacity=1},400)},6000);
+</script></body></html>
